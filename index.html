@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingeniería de prompts básica: estructura de un buen prompt</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f0f2f5; color: #333; }
+    .slide { width: 100%; max-width: 1024px; margin: 20px auto; background: #fff; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); overflow: hidden; min-height: 500px; display: flex; flex-direction: column; }
+    .slide-header { background: #3d5a96; padding: 18px 30px; display: flex; align-items: center; justify-content: space-between; }
+    .slide-header h2 { color: #fff; font-size: 20px; font-weight: 700; }
+    .slide-header .num { color: rgba(255,255,255,0.6); font-size: 14px; }
+    .slide-body { padding: 30px; flex: 1; }
+    .slide-footer { background: #2e4575; padding: 10px 30px; display: flex; justify-content: space-between; color: rgba(255,255,255,0.7); font-size: 12px; }
+    .portada { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; }
+    .portada-bg { position: absolute; inset: 0; background: linear-gradient(135deg, #3d5a96 0%, #e8755c 50%, #d05a7e 100%); z-index: 0; }
+    .portada .franja1 { position: absolute; bottom: 0; left: 0; right: 0; height: 12px; background: #e8755c; z-index: 1; }
+    .portada .franja2 { position: absolute; top: 0; right: 0; width: 25%; height: 8%; background: #d05a7e; z-index: 1; }
+    .portada .franja3 { position: absolute; bottom: 0; left: 0; width: 10%; height: 18%; background: #d05a7e; z-index: 1; }
+    .portada .franja4 { position: absolute; bottom: 0; right: 0; width: 15%; height: 12%; background: #e8755c; z-index: 1; }
+    .portada-content { position: relative; z-index: 2; padding: 40px; }
+    .portada .campus { color: rgba(255,255,255,0.7); font-size: 13px; letter-spacing: 4px; font-weight: 700; margin-bottom: 40px; }
+    .portada h1 { color: #fff; font-size: 48px; font-weight: 900; line-height: 1.2; margin-bottom: 8px; text-shadow: 3px 3px 12px rgba(0,0,0,0.2); }
+    .portada h1 span { display: block; font-size: 32px; font-weight: 600; }
+    .portada .tema-label { color: rgba(255,255,255,0.85); font-size: 18px; margin-top: 50px; }
+    .portada .tema { color: #fff; font-size: 26px; font-weight: 700; margin-top: 8px; line-height: 1.4; }
+    .portada .instituto { color: rgba(255,255,255,0.75); font-size: 15px; margin-top: 50px; }
+    .portada .fecha { color: rgba(255,255,255,0.55); font-size: 13px; margin-top: 10px; }
+    h3 { color: #3d5a96; font-size: 22px; margin-bottom: 18px; }
+    .block { background: #fdf4f0; border-left: 5px solid #e8755c; padding: 15px 20px; border-radius: 0 10px 10px 0; margin: 15px 0; }
+    .block-title { font-weight: 700; color: #e8755c; margin-bottom: 6px; font-size: 15px; }
+    .block-blue { background: #eff2f8; border-left: 5px solid #3d5a96; }
+    .block-blue .block-title { color: #3d5a96; }
+    .block-pink { background: #fdf0f4; border-left: 5px solid #d05a7e; }
+    .block-pink .block-title { color: #d05a7e; }
+    .block-vino { background: #fdf0f2; border-left: 5px solid #691b31; }
+    .block-vino .block-title { color: #691b31; }
+    ul, ol { padding-left: 22px; line-height: 2.2; }
+    li { margin-bottom: 4px; }
+    .columns { display: flex; gap: 30px; }
+    .columns > div { flex: 1; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; }
+    th { background: #3d5a96; color: #fff; }
+    tr:nth-child(even) { background: #f8f9fc; }
+    .tag { display: inline-block; background: #3d5a96; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin: 2px 4px 2px 0; }
+    .tag-coral { background: #e8755c; }
+    .tag-pink { background: #d05a7e; }
+    .tag-vino { background: #691b31; }
+    .example-box { background: #fafafa; border: 1.5px dashed #3d5a96; border-radius: 12px; padding: 18px 20px; margin: 15px 0; }
+    .example-box h4 { color: #3d5a96; margin: 0 0 6px; font-size: 16px; }
+    .example-box .prompt { background: #fff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e0e0e0; margin-top: 8px; font-style: italic; color: #555; font-size: 14px; }
+    .example-box .estructura { font-size: 12px; color: #888; margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .final { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; text-align: center; }
+    .final h2 { color: #3d5a96; font-size: 32px; margin-bottom: 20px; }
+    .final p { color: #666; font-size: 18px; }
+    .nav-bar { max-width: 1024px; margin: 10px auto; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .nav-bar button { background: #3d5a96; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; transition: all 0.2s; }
+    .nav-bar button:hover { background: #e8755c; transform: translateY(-2px); }
+    .nav-bar button.activo { background: #d05a7e; }
+    .nav-controls { max-width: 1024px; margin: 10px auto; display: flex; gap: 10px; justify-content: center; }
+    .nav-controls button { background: #3d5a96; color: #fff; border: none; padding: 10px 28px; border-radius: 25px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 15px; transition: all 0.2s; }
+    .nav-controls button:hover { background: #e8755c; transform: scale(1.05); }
+    .counter { max-width: 1024px; margin: 5px auto; text-align: center; font-size: 13px; color: #888; }
+    .formula { background: #3d5a96; color: #fff; padding: 20px 25px; border-radius: 12px; text-align: center; font-size: 18px; font-weight: 600; line-height: 2; margin: 15px 0; }
+    .formula span { display: inline-block; background: rgba(255,255,255,0.2); padding: 2px 12px; border-radius: 15px; margin: 2px 3px; font-size: 16px; }
+    .elemento-card { background: #f8f9fc; border-radius: 12px; padding: 14px 18px; margin: 8px 0; border-left: 5px solid #3d5a96; }
+    .elemento-card .letra { display: inline-block; background: #3d5a96; color: #fff; border-radius: 50%; width: 28px; height: 28px; text-align: center; line-height: 28px; font-weight: 700; font-size: 14px; margin-right: 8px; }
+    .elemento-card strong { color: #3d5a96; }
+    @media (max-width: 768px) {
+        .portada h1 { font-size: 32px; }
+        .portada h1 span { font-size: 24px; }
+        .portada .tema { font-size: 20px; }
+        .columns { flex-direction: column; }
+        .slide-body { padding: 20px; }
+        .slide-header h2 { font-size: 16px; }
+        .formula { font-size: 14px; }
+        .formula span { font-size: 12px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="nav-controls">
+    <button onclick="ant()">&#9664; Anterior</button>
+    <button onclick="sig()">Siguiente &#9654;</button>
+</div>
+<div class="counter" id="counter"></div>
+
+<div id="slides-container"></div>
+
+<script>
+var slides = [
+    { tipo: 'portada' },
+    {
+        titulo: 'Índice',
+        num: '2 / 10',
+        body: '<div class="columns" style="font-size:18px;line-height:2.4;"><div><strong style="color:#3d5a96;">1. ¿Qué es un prompt?</strong><br><br><strong style="color:#3d5a96;">2. estructura de un buen prompt</strong><br>- Los 5 elementos clave (RCTFE)<br><br><strong style="color:#3d5a96;">3. Fórmula del prompt</strong><br><br><strong style="color:#3d5a96;">4. Ejemplos prácticos</strong><br>- 5 ejemplos paso a paso</div><div><strong style="color:#3d5a96;">5. Comparativa rápida</strong><br><br><strong style="color:#3d5a96;">6. Consejos rápidos</strong><br><br><strong style="color:#3d5a96;">7. Conclusión</strong></div></div>'
+    },
+    {
+        titulo: '1. ¿Qué es un prompt?',
+        num: '3 / 10',
+        body: '<div class="block"><div class="block-title">Definición</div>Un <strong>prompt</strong> es la instrucción o pregunta que le escribes a una IA para obtener una respuesta. Es como darle una orden clara a un asistente: mientras mejor redactes la instrucción, mejor será el resultado.</div><div style="margin-top:18px;"><strong style="color:#3d5a96;">¿Por qué es importante la estructura?</strong></div><ul><li>Una <strong>mala instrucción</strong> produce respuestas genéricas, imprecisas o incorrectas.</li><li>Un <strong>buen prompt</strong> ahorra tiempo, evita iteraciones y obtiene resultados más útiles.</li><li>La <strong>ingeniería de prompts</strong> es la habilidad de diseñar instrucciónes efectivas para IA.</li></ul><div class="block block-blue" style="margin-top:15px;"><div class="block-title">Analogía</div>Escribir un prompt es como dar indicaciones a una persona: <em>"Tráeme algo"</em> no es lo mismo que <em>"Por favor, trae el informe de ventas de marzo en PDF a mi escritorio"</em>.</div>'
+    },
+    {
+        titulo: '2. estructura de un buen prompt',
+        num: '4 / 10',
+        body: '<p style="font-size:16px;line-height:1.8;">Un buen prompt se construye con <strong>5 elementos clave</strong> que forman la regla <strong style="color:#e8755c;">RCTFE</strong>:</p><div class="elemento-card"><span class="letra">R</span><strong>Rol</strong> — Asígnale un rol o perfil a la IA. Ej: "Actúa como experto en marketing..."</div><div class="elemento-card"><span class="letra">C</span><strong>contexto</strong> — proporciona antecedentes y situación. Ej: "...para una empresa de tecnología educativa..."</div><div class="elemento-card"><span class="letra">T</span><strong>Tarea</strong> — Describe exactamente lo que debe hacer. Ej: "...redacta un correo promocional..."</div><div class="elemento-card"><span class="letra">F</span><strong>formato</strong> — específica cómo debe presentar la respuesta. Ej: "...en formato tabla con 3 columnas."</div><div class="elemento-card"><span class="letra">E</span><strong>Ejemplo</strong> — Dale un ejemplo opcional del estilo que esperas. Ej: "...como este: [ejemplo]."</div><div class="block block-pink" style="margin-top:15px;"><div class="block-title">Regla mnemotécnica</div><strong>RCTFE</strong>: <em>Rol, contexto, Tarea, formato, Ejemplo</em> — mientras más elementos incluyas, mejor será la respuesta.</div>'
+    },
+    {
+        titulo: '3. Fórmula del prompt completo',
+        num: '5 / 10',
+        body: '<p style="font-size:16px;">Puedes combinar los 5 elementos en una sola frase estructurada:</p><div class="formula">"Actúa como <span>[Rol]</span> en el contexto de <span>[contexto]</span>.<br>Tu tarea es <span>[Tarea]</span>.<br>Entrégame el resultado en <span>[formato]</span>.<br>Aquí tienes un ejemplo: <span>[Ejemplo]</span>."</div><div class="block block-vino" style="margin-top:15px;"><div class="block-title">Versión mínima funcional</div>Si no conoces bien el tema, usa al menos <strong>Rol + Tarea + formato</strong>. Con eso obtendrás resultados mucho mejores que un prompt sin estructura.</div><div class="block block-blue" style="margin-top:15px;"><div class="block-title">Plantilla editable</div><em>"Eres un [experto en...]. Necesito [tarea específica] para [propósito]. El resultado debe estar en [formato]. Ten en cuenta que [contexto adicional]."</em></div>'
+    },
+    {
+        titulo: '4. Ejemplos prácticos (1-3)',
+        num: '6 / 10',
+        body: '<div class="example-box"><h4>Ejemplo 1: Correo profesional</h4><div class="prompt">"Actúa como asistente administrativo. Necesito redactar un correo cordial para recordar a los alumnos que el plazo de inscripción cierra el viernes. El tono debe ser formal pero amable. Entrégalo con asunto, saludo, cuerpo y despedida."</div><div class="estructura"><span class="tag">Rol</span><span class="tag tag-coral">contexto</span><span class="tag tag-pink">Tarea</span><span class="tag tag-vino">formato</span></div></div><div class="example-box"><h4>Ejemplo 2: Resumen ejecutivo</h4><div class="prompt">"Eres un analista de datos. Te proporcionaré un artículo sobre IA educativa. Tu tarea es resumirlo en 5 viñetas clave. El resumen debe ser en español, sin tecnicismos, apto para directivos. Aquí está el texto: [texto]."</div><div class="estructura"><span class="tag">Rol</span><span class="tag tag-coral">contexto</span><span class="tag tag-pink">Tarea</span><span class="tag tag-vino">formato</span><span class="tag" style="background:#2e4575;">Ejemplo</span></div></div><div class="example-box"><h4>Ejemplo 3: Explicación didáctica</h4><div class="prompt">"Eres un profesor de secundaria. Explica qué es el cambio climático como si hablaras con un adolescente de 14 años. Usa un lenguaje sencillo, incluye 2 ejemplos cotidianos y termina con una pregunta para reflexionar. Extensión máxima: un párrafo."</div><div class="estructura"><span class="tag">Rol</span><span class="tag tag-coral">contexto</span><span class="tag tag-pink">Tarea</span><span class="tag tag-vino">formato</span></div></div>'
+    },
+    {
+        titulo: '4. Ejemplos prácticos (4-5)',
+        num: '7 / 10',
+        body: '<div class="example-box"><h4>Ejemplo 4: Generación de ideas</h4><div class="prompt">"Eres un consultor creativo. Necesito 10 ideas para campañas de concientización sobre ciberseguridad para jóvenes universitarios. Las ideas deben ser innovadoras, de bajo presupuesto y clasificadas en: redes sociales, talleres presenciales y material digital. incluye un título sugerido para cada idea."</div><div class="estructura"><span class="tag">Rol</span><span class="tag tag-coral">contexto</span><span class="tag tag-pink">Tarea</span><span class="tag tag-vino">formato</span></div></div><div class="example-box"><h4>Ejemplo 5: Evaluación o rúbrica</h4><div class="prompt">"Eres un docente de educación superior. Diseña una rúbrica de evaluación para un ensayo académico sobre inteligencia artificial. La rúbrica debe incluir 4 criterios: contenido, estructura, redacción y fuentes. Cada criterio con 3 niveles de desempeño (excelente, satisfactorio, Necesita mejorar). Entrégala en formato tabla."</div><div class="estructura"><span class="tag">Rol</span><span class="tag tag-coral">contexto</span><span class="tag tag-pink">Tarea</span><span class="tag tag-vino">formato</span></div></div><div class="block block-blue" style="margin-top:15px;"><div class="block-title">Nota</div>Observa cómo <strong>todos los ejemplos</strong> siguen la estructura RCTFE. Eso es lo que marca la diferencia entre un resultado genérico y uno útil.</div>'
+    },
+    {
+        titulo: '5. Comparativa rápida',
+        num: '8 / 10',
+        body: '<table><tr><th style="width:15%;">Tipo</th><th style="width:40%;">Prompt</th><th>Resultado</th></tr><tr><td><span class="tag">Básico</span></td><td style="font-style:italic;color:#888;">"Escribe un correo"</td><td>Correo genérico, sin tono ni propósito claro.</td></tr><tr><td><span class="tag tag-coral">estructurado</span></td><td style="font-style:italic;color:#555;">"Actúa como asistente administrativo. Redacta un correo formal para recordar a los alumnos que el plazo de inscripción cierra el viernes. incluye asunto, saludo, cuerpo y despedida."</td><td>Correo listo para enviar, con tono y estructura adecuados.</td></tr><tr><td><span class="tag">Básico</span></td><td style="font-style:italic;color:#888;">"Explica qué es la IA"</td><td>Respuesta genérica, puede ser muy técnica o muy simple.</td></tr><tr><td><span class="tag tag-coral">estructurado</span></td><td style="font-style:italic;color:#555;">"Eres un profesor de secundaria. Explica qué es la IA a estudiantes de 14 años con lenguaje sencillo y 2 ejemplos cotidianos. Extensión: un párrafo."</td><td>Explicación adecuada al público, clara y con ejemplos relevantes.</td></tr></table><div class="block block-pink" style="margin-top:15px;"><div class="block-title">Diferencia clave</div>El prompt estructurado <strong>dirige</strong> a la IA; el básico <strong>adivina</strong> lo que necesitas.</div>'
+    },
+    {
+        titulo: '6. Consejos rápidos',
+        num: '9 / 10',
+        body: '<ul style="font-size:16px;line-height:2.4;"><li><strong>Sé específico:</strong> "Redacta un correo" vs. "Redacta un correo formal de 3 párrafos recordando el pago de la mensualidad".</li><li><strong>Define el tono:</strong> Formal, informal, persuasivo, divertido, técnico, etc.</li><li><strong>Limita la extensión:</strong> "Máximo 100 palabras", "3 viñetas", "un párrafo".</li><li><strong>Usa palabras negativas:</strong> "No uses jerga técnica", "Evita redundancias".</li><li><strong>Itera y refina:</strong> Si el resultado no te gusta, ajusta el prompt en lugar de empezar de cero.</li><li><strong>Guarda tus mejores prompts:</strong> Crea una biblioteca personal de prompts efectivos.</li></ul><div class="block block-vino" style="margin-top:15px;"><div class="block-title">Regla práctica</div>Un buen prompt se escribe en <strong>2-4 oraciones</strong>. Si necesitas más, estructura tu petición en párrafos separados.</div>'
+    },
+    {
+        titulo: 'Conclusión',
+        num: '10 / 10',
+        body: '<ul style="font-size:16px;line-height:2.4;"><li>Un <strong>prompt</strong> es la instrucción que le das a la IA.</li><li>La estructura <strong>RCTFE (Rol, contexto, Tarea, formato, Ejemplo)</strong> mejora drásticamente los resultados.</li><li>Incluso usar solo <strong>Rol + Tarea + formato</strong> ya es una mejora significativa.</li><li>La práctica constante hará que escribir buenos prompts sea algo natural.</li></ul><div class="block center" style="margin-top:25px;"><div class="block-title">Frase final</div><em>"No es la IA la que limita el resultado, sino la calidad de tu instrucción."</em></div><div style="text-align:center;margin-top:25px;"><p style="color:#888;font-size:14px;">Los ejercicios prácticos de este tema se encuentran en la sección de actividades del curso.</p></div>'
+    },
+    {
+        titulo: 'Gracias por su atención',
+        num: '10 / 10',
+        body: '<div class="final"><h2>¿Dudas o comentarios?</h2><p>Participa en el foro del tema</p><p style="margin-top:30px;color:#3d5a96;font-weight:700;">ICATHI 4.0 - Inteligencia Artificial para todos</p></div>'
+    }
+];
+
+var actual = 0;
+
+function renderSlide(i) {
+    var s = slides[i];
+    var c = document.getElementById("slides-container");
+    if (s.tipo === "portada") {
+        c.innerHTML = "<div class=\"slide portada\"><div class=\"portada-bg\"></div><div class=\"franja1\"></div><div class=\"franja2\"></div><div class=\"franja3\"></div><div class=\"franja4\"></div><div class=\"portada-content\"><div class=\"campus\">CAMPUS VIRTUAL</div><h1>Inteligencia Artificial<span>para Todos</span></h1><div class=\"tema-label\">TEMA:</div><div class=\"tema\">Ingeniería de prompts básica:<br>estructura de un buen prompt</div><div class=\"instituto\">Instituto de Capacitación del Estado de Hidalgo</div><div class=\"fecha\">" + new Date().toLocaleDateString("es-MX", {year:"numeric",month:"long",day:"numeric"}) + "</div></div></div>";
+    } else {
+        c.innerHTML = "<div class=\"slide\"><div class=\"slide-header\"><h2>" + s.titulo + "</h2><span class=\"num\">" + s.num + "</span></div><div class=\"slide-body\">" + s.body + "</div><div class=\"slide-footer\"><span>ICATHI 4.0</span><span>" + s.num + "</span></div></div>";
+    }
+    document.getElementById("counter").textContent = "diapositiva " + (i + 1) + " de " + slides.length;
+    var btns = document.querySelectorAll(".nav-bar button");
+    for (var j = 0; j < btns.length; j++) {
+        btns[j].className = (j === i) ? "activo" : "";
+    }
+}
+
+function sig() { if (actual < slides.length - 1) { actual++; renderSlide(actual); } }
+function ant() { if (actual > 0) { actual--; renderSlide(actual); } }
+
+document.addEventListener("DOMContentLoaded", function() {
+    var nav = document.createElement("div");
+    nav.className = "nav-bar";
+    for (var i = 0; i < slides.length; i++) {
+        (function(idx) {
+            var b = document.createElement("button");
+            b.textContent = idx + 1;
+            b.onclick = function() { actual = idx; renderSlide(idx); };
+            nav.appendChild(b);
+        })(i);
+    }
+    document.body.insertBefore(nav, document.querySelector(".nav-controls"));
+    renderSlide(0);
+});
+</script>
+</body>
+</html>
+
